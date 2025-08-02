@@ -1,4 +1,4 @@
-@PaymentMediator_HostAddress = http://localhost:5257
+@PaymentMediator_HostAddress = http://localhost:9999
 
 GET {{PaymentMediator_HostAddress}}/weatherforecast/
 Accept: application/json

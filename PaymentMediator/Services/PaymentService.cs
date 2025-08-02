@@ -2,18 +2,11 @@ using PaymentMediator.Models;
 
 namespace PaymentMediator.Services
 {
-    public class PaymentService : IPaymentService
+    public class PaymentService(
+        HttpClient httpClient,
+        IPaymentGatewayAvailabilityService availabilityService) : IPaymentService
     {
-        private readonly HttpClient _httpClient;
-        private readonly string _defaultProcessorUrl;
-        private readonly string _fallbackProcessorUrl;
-
-        public PaymentService(HttpClient httpClient, IConfiguration configuration)
-        {
-            _httpClient = httpClient;
-            _defaultProcessorUrl = configuration["PaymentProcessorUrls:Default"];
-            _fallbackProcessorUrl = configuration["PaymentProcessorUrls:Fallback"];
-        }
+        private readonly HttpClient _httpClient = httpClient;
 
         public async Task ProcessAsync(PaymentRequest request)
         {
@@ -21,13 +14,13 @@ namespace PaymentMediator.Services
 
             try
             {
-                var response = await _httpClient.PostAsJsonAsync(_defaultProcessorUrl, payload);
+                var processorUrl = availabilityService.GetAvailablePaymentGateway();
+                var response = await _httpClient.PostAsJsonAsync(processorUrl, payload);
                 response.EnsureSuccessStatusCode();
             }
             catch
             {
-                // Fallback se o default falhar
-                await _httpClient.PostAsJsonAsync(_fallbackProcessorUrl, payload);
+                
             }
         }
 

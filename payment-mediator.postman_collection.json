@@ -1,0 +1,71 @@
+{
+	"info": {
+		"_postman_id": "a8a2b4c1-3a9a-42e1-9a12-5e81e7e7b1d3",
+		"name": "Payment Mediator",
+		"description": "Collection for the Rinha de Backend 2025 - Payment Mediator service.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Submit Payment",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"correlationId\": \"{{$guid}}\",\n    \"amount\": 19.90\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/payments",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"payments"
+					]
+				},
+				"description": "Submits a new payment request to be processed asynchronously."
+			},
+			"response": []
+		},
+		{
+			"name": "Get Payments Summary",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/payments-summary?from=2025-07-01T00:00:00.000Z&to=2025-07-31T23:59:59.000Z",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"payments-summary"
+					],
+					"query": [
+						{
+							"key": "from",
+							"value": "2025-07-01T00:00:00.000Z"
+						},
+						{
+							"key": "to",
+							"value": "2025-07-31T23:59:59.000Z"
+						}
+					]
+				},
+				"description": "Retrieves a summary of processed payments within a given time range."
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:9999"
+		}
+	]
+}

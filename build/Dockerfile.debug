@@ -1,0 +1,22 @@
+#This Dockerfile is for debugging purposes.
+#It builds the app in Debug mode and installs the VS Code debugger.
+
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS base
+WORKDIR /src
+
+# Install VS Code debugger
+RUN apt-get update && apt-get install -y --no-install-recommends unzip && \
+    curl -sSL https://aka.ms/getvsdbgsh | /bin/sh /dev/stdin -v latest -l /vsdbg
+
+# Copy project files and restore dependencies
+COPY ["PaymentMediator/PaymentMediator.csproj", "PaymentMediator/"]
+RUN dotnet restore "PaymentMediator/PaymentMediator.csproj"
+
+# Copy the rest of the source code
+# Build is now handled by dotnet watch
+WORKDIR "/src/PaymentMediator"
+
+# Start the app with hot-reload enabled.
+# --non-interactive is important for running in a container.
+CMD ["dotnet", "watch", "run", "--urls=http://+:8080", "--non-interactive"]
+

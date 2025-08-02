@@ -1,41 +1,59 @@
 services:
+  redis:
+    image: redis:8.0.3-alpine
+    networks:
+      - backend
+    ports:
+      - "6379:6379"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.2"
+          memory: "50MB"
+
   payment-mediator-1:
     build:
-      context: ./PaymentMediator
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: build/Dockerfile
     image: rinha-payment-mediator
     networks:
       - backend
       - payment-processor
     environment:
+      - REDIS_CONNECTION_STRING=redis:6379
       - PAYMENT_PROCESSOR_URL_DEFAULT=http://payment-processor-default:8080
       - PAYMENT_PROCESSOR_URL_FALLBACK=http://payment-processor-fallback:8080
     ports:
       - "9999:8080"
+    depends_on:
+      - redis
     deploy:
       resources:
         limits:
-          cpus: "0.75"
-          memory: "175MB"
+          cpus: "0.65"
+          memory: "150MB"
 
   payment-mediator-2:
     build:
-      context: ./PaymentMediator
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: build/Dockerfile
     image: rinha-payment-mediator
     networks:
       - backend
       - payment-processor
     environment:
+      - REDIS_CONNECTION_STRING=redis:6379
       - PAYMENT_PROCESSOR_URL_DEFAULT=http://payment-processor-default:8080
       - PAYMENT_PROCESSOR_URL_FALLBACK=http://payment-processor-fallback:8080
     ports:
       - "9998:8080"
+    depends_on:
+      - redis
     deploy:
       resources:
         limits:
-          cpus: "0.75"
-          memory: "175MB"
+          cpus: "0.65"
+          memory: "150MB"
 
 networks:
   backend:
